@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Anggota - Kelompok 3</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #b5cfe8; color: #333; }
+
+    /* NAVBAR */
+    .navbar {
+      position: fixed; top: 0; width: 100%;
+      background: #0d47a1;
+      z-index: 999; display: flex;
+      justify-content: space-between; align-items: center;
+      padding: 14px 40px;
+    }
+    .navbar .logo { color: #fff; font-size: 1.15rem; font-weight: 700; text-decoration: none; }
+    .navbar ul { list-style: none; display: flex; gap: 6px; }
+    .navbar ul li a {
+      color: #c9e0ff; text-decoration: none; font-size: 0.88rem;
+      padding: 7px 18px; border-radius: 20px;
+    }
+    .navbar ul li a:hover, .navbar ul li a.active { background: #1a73e8; color: white; }
+
+    /* HALAMAN ANGGOTA */
+    .slider-page {
+      min-height: 100vh;
+      padding: 90px 20px 40px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    .slider-title { text-align: center; margin-bottom: 28px; }
+    .slider-title h2 { font-size: 1.6rem; color: #0d47a1; margin-bottom: 8px; }
+    .slider-title .garis { width: 50px; height: 4px; background: #1a73e8; margin: 0 auto; }
+
+    /* SEMBUNYIKAN semua slide secara default kecuali anggota1 */
+    .slide { display: none; width: 100%; max-width: 860px; }
+    #anggota1 { display: block; }
+
+    /* Tampilkan slide yang di-klik (target) */
+    #anggota1:target { display: block; }
+    #anggota2:target { display: block; }
+    #anggota3:target { display: block; }
+
+    /* Saat anggota2 atau anggota3 ditarget, sembunyikan anggota1 (default) */
+    body:has(#anggota2:target) #anggota1 { display: none; }
+    body:has(#anggota3:target) #anggota1 { display: none; }
+
+    /* CARD */
+    .card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Header biru */
+    .slide-header {
+      background: linear-gradient(135deg, #5d6269, #0d47a1);
+      padding: 28px 30px 20px;
+      display: flex; align-items: center; gap: 22px;
+    }
+    .slide-foto {
+      width: 95px; height: 95px; border-radius: 50%;
+      border: 4px solid white;
+      background: #5b9bd5;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.6rem; flex-shrink: 0; overflow: hidden;
+    }
+    .slide-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .slide-header-info h2 { color: white; font-size: 1.25rem; margin-bottom: 4px; }
+    .slide-header-info .nim { color: #c9e0ff; font-size: 0.85rem; margin-bottom: 3px; }
+    .slide-header-info .prodi { color: #90caf9; font-size: 0.82rem; font-weight: 600; }
+
+    /* Body 3 kolom */
+    .slide-body { padding: 22px 30px; display: flex; flex-wrap: wrap; gap: 20px; }
+    .slide-col { flex: 1; min-width: 180px; }
+    .slide-col h4 {
+      font-size: 0.8rem; font-weight: 700; color: #0d47a1;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 10px; padding-bottom: 5px;
+      border-bottom: 2px solid #e3f0ff;
+    }
+
+    /* Tabel biodata */
+    .bio-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .bio-table td { padding: 5px 4px; color: #444; vertical-align: top; }
+    .bio-table td:first-child { font-weight: 600; color: #0d47a1; white-space: nowrap; padding-right: 10px; width: 70px; }
+
+    /* Pendidikan */
+    .edu-item { margin-bottom: 12px; }
+    .edu-item .tahun {
+      font-size: 0.74rem; background: #e3f0ff; color: #0d47a1;
+      padding: 2px 9px; border-radius: 6px; font-weight: 600;
+      display: inline-block; margin-bottom: 5px;
+    }
+    .edu-item h5 { font-size: 0.88rem; color: #0f172a; margin-bottom: 2px; }
+    .edu-item p { font-size: 0.8rem; color: #64748b; }
+
+    /* Skill list */
+    .skill-list { list-style: none; font-size: 0.86rem; }
+    .skill-list li {
+      padding: 5px 0; border-bottom: 1px solid #f0f4f8;
+      color: #334155; display: flex; align-items: center; gap: 8px;
+    }
+    .skill-list li::before { content: "●"; color: #1a73e8; font-size: 0.6rem; }
+    .skill-list li:last-child { border-bottom: none; }
+
+    /* Sosmed */
+    .sosmed-row {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      padding: 14px 30px 18px; border-top: 1px solid #f0f4f8;
+    }
+    .sosmed-row a {
+      text-decoration: none; background: #1a73e8; color: white;
+      padding: 7px 18px; border-radius: 6px; font-size: 0.82rem;
+    }
+
+    /* TOMBOL PREV / NEXT di dalam slide */
+    .slide-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 30px 18px;
+      border-top: 1px solid #f0f4f8;
+    }
+    .slide-nav a {
+      text-decoration: none; background: #1a73e8; color: white;
+      padding: 8px 20px; border-radius: 6px; font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .slide-nav a:hover { background: #0d47a1; }
+    .slide-nav .kosong { width: 80px; } /* placeholder agar tombol tunggal tetap di sisi yg benar */
+
+    /* TITIK INDIKATOR */
+    .dots {
+      display: flex; gap: 10px; justify-content: center; margin-top: 18px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #b0bec5; }
+
+    /* Dot aktif default = dot-1 */
+    .dot-1 { background: #1a73e8; }
+
+    body:has(#anggota2:target) .dot-1 { background: #b0bec5; }
+    body:has(#anggota2:target) .dot-2 { background: #1a73e8; }
+
+    body:has(#anggota3:target) .dot-1 { background: #b0bec5; }
+    body:has(#anggota3:target) .dot-3 { background: #1a73e8; }
+
+    /* FOOTER */
+    footer {
+      background: #0d47a1; color: #bbdefb;
+      text-align: center; padding: 20px;
+      font-size: 0.84rem; margin-top: 30px;
+    }
+    footer strong { color: white; }
+
+    @media (max-width: 600px) {
+      .navbar { padding: 12px 16px; }
+      .slide-body { padding: 16px 18px; }
+      .sosmed-row, .slide-nav { padding-left: 18px; padding-right: 18px; }
+      .slide-header { padding: 20px 18px 16px; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="logo" href="index.html"> Kelompok 3</a>
+    <ul>
+      <li><a href="index.html">Beranda</a></li>
+      <li><a href="anggota.html" class="active">Anggota</a></li>
+    </ul>
+  </nav>
+
+  <div class="slider-page">
+
+    <div class="slider-title">
+      <h2> Anggota Kelompok</h2>
+      <div class="garis"></div>
+    </div>
+
+    <!-- ======== SLIDE 1 ======== -->
+    <div class="slide" id="anggota1">
+      <div class="card">
+        <div class="slide-header">
+          <div class="slide-foto"><img src="assets/anggota1.jpeg" alt="Foto"></div>
+          <div class="slide-header-info">
+            <h2>Ariel Shallit Kelelufna</h2>
+            <p class="nim">NIM: 1520240401075</p>
+            <p class="prodi">Sistem Informasi &mdash; IAKN Ambon</p>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="slide-col">
+            <h4>Biodata</h4>
+            <table class="bio-table">
+              <tr><td>TTL</td><td>: Ambon, 12 Nov 2006</td></tr>
+              <tr><td>J. Kelamin</td><td>: Laki-laki</td></tr>
+              <tr><td>Agama</td><td>: Kristen Protestan</td></tr>
+              <tr><td>Asal</td><td>: Kota Ambon</td></tr>
+              <tr><td>Hobi</td><td>: Bermain Voli, Fotografi</td></tr>
+              <tr><td>Email</td><td>: kelelufnaariel@gmail.com</td></tr>
+            </table>
+          </div>
+          <div class="slide-col">
+            <h4> Pendidikan</h4>
+            <div class="edu-item">
+              <span class="tahun">2024 - Sekarang</span>
+              <h5>S1 Sistem Informasi - IAKN Ambon</h5>
+              <p>Semester IV, FST</p>
+            </div>
+            <div class="edu-item">
+              <span class="tahun">2021 - 2024</span>
+              <h5>SMA - SMAN SIWALIMA AMBON</h5>
+              <p>Jurusan IPA, Ambon</p>
+            </div>
+          </div>
+          <div class="slide-col">
+            <h4>Keahlian</h4>
+            <ul class="skill-list">
+              <li>Java</li>
+              <li>MySQL</li>
+              <li>Microsoft Office</li>
+            </ul>
+          </div>
+        </div>
+        <div class="sosmed-row">
+          <a href="https://instagram.com/arielkellfn_" target="_blank">Instagram</a>
+          <a href="https://wa.me/6281240531379" target="_blank">WhatsApp</a>
+        </div>
+        <div class="slide-nav">
+          <span class="kosong"></span>
+          <a href="#anggota2">Berikutnya</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== SLIDE 2 ======== -->
+    <div class="slide" id="anggota2">
+      <div class="card">
+        <div class="slide-header">
+          <div class="slide-foto"><img src="assets/anggota2.png" alt="Foto"></div>
+          <div class="slide-header-info">
+            <h2>Desak komang Widyastuti</h2>
+            <p class="nim">NIM: 1520240401080</p>
+            <p class="prodi">Sistem Informasi &mdash; IAKN Ambon</p>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="slide-col">
+            <h4>Biodata</h4>
+            <table class="bio-table">
+              <tr><td>TTL</td><td>: Ambon, 22 Jan 2005</td></tr>
+              <tr><td>J. Kelamin</td><td>: Perempuan</td></tr>
+              <tr><td>Agama</td><td>: Kristen Protestan</td></tr>
+              <tr><td>Asal</td><td>: Bali</td></tr>
+              <tr><td>Hobi</td><td>: Menyanyi, Menari</td></tr>
+              <tr><td>Email</td><td>: desakwidya09@gmail.com</td></tr>
+            </table>
+          </div>
+          <div class="slide-col">
+            <h4>Pendidikan</h4>
+            <div class="edu-item">
+              <span class="tahun">2024 - Sekarang</span>
+              <h5>S1 Sistem Informasi - IAKN Ambon</h5>
+              <p>Semester IV, FST</p>
+            </div>
+            <div class="edu-item">
+              <span class="tahun">2019 - 2022</span>
+              <h5>SMA - SMAN 2 Banjar</h5>
+              <p>Jurusan IPA , Bali</p>
+            </div>
+          </div>
+          <div class="slide-col">
+            <h4>Keahlian</h4>
+            <ul class="skill-list">
+              <li>Draw.io</li>
+              <li>MySQL</li>
+              <li>Microsoft Office</li>
+            </ul>
+          </div>
+        </div>
+        <div class="sosmed-row">
+          <a href="https://instagram.com/_dskwiddyy" target="_blank">Instagram</a>
+          <a href="https://wa.me/6282198528406" target="_blank">WhatsApp</a>
+        </div>
+        <div class="slide-nav">
+          <a href="#anggota1">Sebelumnya</a>
+          <a href="#anggota3">Berikutnya</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== SLIDE 3 ======== -->
+    <div class="slide" id="anggota3">
+      <div class="card">
+        <div class="slide-header">
+          <div class="slide-foto"><img src="assets/anggota3.png" alt="Foto"></div>
+          <div class="slide-header-info">
+            <h2>Elsya Yaniate</h2>
+            <p class="nim">NIM: 1520240401083</p>
+            <p class="prodi">Sistem Informasi &mdash; IAKN Ambon</p>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="slide-col">
+            <h4>Biodata</h4>
+            <table class="bio-table">
+              <tr><td>TTL</td><td>: Ambon, 06 Jan 2007</td></tr>
+              <tr><td>J. Kelamin</td><td>: Perempuan</td></tr>
+              <tr><td>Agama</td><td>: Kristen Protestan</td></tr>
+              <tr><td>Asal</td><td>: Kota Ambon</td></tr>
+              <tr><td>Hobi</td><td>: Olahraga</td></tr>
+              <tr><td>Email</td><td>: elsyayaniate@gmail.com</td></tr>
+            </table>
+          </div>
+          <div class="slide-col">
+            <h4>Pendidikan</h4>
+            <div class="edu-item">
+              <span class="tahun">2024 - Sekarang</span>
+              <h5>S1 Sistem Informasi - IAKN Ambon</h5>
+              <p>Semester IV, FST</p>
+            </div>
+            <div class="edu-item">
+              <span class="tahun">2021 - 2024</span>
+              <h5>SMA - SMA NEGERI 1 SBB</h5>
+              <p>Jurusan IPA / IPA, Seram Bagian Barat</p>
+            </div>
+          </div>
+          <div class="slide-col">
+            <h4>Keahlian</h4>
+            <ul class="skill-list">
+              <li>Draw.io / ERD</li>
+              <li>Microsoft Office</li>
+            </ul>
+          </div>
+        </div>
+        <div class="sosmed-row">
+          <a href="https://instagram.com/elsya_souhoka" target="_blank">Instagram</a>
+          <a href="https://wa.me/6282249231698" target="_blank">WhatsApp</a>
+        </div>
+        <div class="slide-nav">
+          <a href="#anggota2">Sebelumnya</a>
+          <span class="kosong"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TITIK INDIKATOR -->
+    <div class="dots">
+      <div class="dot dot-1"></div>
+      <div class="dot dot-2"></div>
+      <div class="dot dot-3"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 <strong>Kelompok 3</strong> &mdash; Sistem Informasi FST IAKN Ambon</p>
+  </footer>
+
+</body>
+</html>
